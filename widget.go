@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/spurtcms/channels"
+	"gorm.io/gorm"
 )
 
 type WidgetInput struct {
@@ -343,4 +344,35 @@ func (menu *Menu) FetchWidgetList(Input WidgetInput) ([]TblWidgets, error) {
 	}
 
 	return widgets, nil
+}
+
+// for fixing the widget hidding issue in ragfish
+
+
+func (menu *Menu) GetWidgetsByWebsiteId(DB *gorm.DB, websiteId int, tenantId string, offset, limit int) (widgets []TblWidgets, count int64, err error) {
+
+	if AuthError := AuthandPermission(menu); AuthError != nil {
+
+		return []TblWidgets{}, 0, AuthError
+	}
+	
+widgetss, counts, errr := menumodel.GetWidgetsByWebsiteId(DB, websiteId,tenantId,offset,limit)
+if errr != nil {
+	return []TblWidgets{}, 0, err
+}
+
+	return widgetss, counts, err
+}
+
+func (menu *Menu)GetWidgetCountByWebsiteID(DB *gorm.DB,websiteId int,tenantId string) (count int64, err error){
+
+	if AuthError := AuthandPermission(menu); AuthError != nil {
+
+		return 0, AuthError
+	}
+	counts,errr:=menumodel.GetWidgetCountByWebsiteID(DB,websiteId,tenantId)
+	if errr!= nil {
+		return 0, errr
+	}
+	return counts, errr
 }

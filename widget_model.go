@@ -339,3 +339,31 @@ func (menu1 *MenuModel) FetchWidgetchennals(DB *gorm.DB, widgetID int, input Wid
 
 	return channels_entries, err
 }
+
+// for fixing the widget hidding issue in ragfish
+
+
+func (menu *MenuModel) GetWidgetsByWebsiteId(DB *gorm.DB, websiteId int, tenantId string, offset, limit int) (widgets []TblWidgets, count int64, err error) {
+
+	query := DB.Table("tbl_widgets").
+		Where("is_deleted = 0 AND website_id = ? AND tenant_id = ?", websiteId, tenantId).
+		Order("tbl_widgets.created_on desc")
+
+	if limit != 0 {
+		query.Offset(offset).Limit(limit).Find(&widgets)
+		return widgets, 0, nil
+	}
+
+	query.Find(&widgets).Count(&count)
+
+	return widgets, count, nil
+}
+
+func (menu *MenuModel) GetWidgetCountByWebsiteID(DB *gorm.DB, websiteId int, tenantId string) (count int64, err error) {
+
+	DB.Table("tbl_widgets").
+		Where("is_deleted = 0 AND website_id = ? AND tenant_id = ?", websiteId, tenantId).
+		Count(&count)
+
+	return count, nil
+}
