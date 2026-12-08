@@ -11,7 +11,7 @@ func (menu *Menu) SeoDetail(tenantid string, websiteid int) (seo TblGoTemplateSe
 		return TblGoTemplateSeo{}, AuthError
 	}
 
-	seodetail, err := menumodel.SeoDetails(tenantid,websiteid, menu.DB)
+	seodetail, err := menumodel.SeoDetails(tenantid, websiteid, menu.DB)
 
 	if err != nil {
 
@@ -40,7 +40,10 @@ func (menu *Menu) SeoUpdate(seodetails TblGoTemplateSeo) error {
 		SiteMapName:      seodetails.SiteMapName,
 		SiteMapPath:      seodetails.SiteMapPath,
 		TenantId:         seodetails.TenantId,
-		WebsiteId: seodetails.WebsiteId,
+		WebsiteId:        seodetails.WebsiteId,
+		JsonSchema:       seodetails.JsonSchema,
+		BreadcrumList:    seodetails.BreadcrumList,
+		OgImage:          seodetails.OgImage,
 	}
 
 	fmt.Println("hello::", SEO)

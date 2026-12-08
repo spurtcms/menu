@@ -19,20 +19,23 @@ type TblGoTemplateSeo struct {
 	SiteMapPath      string
 	TenantId         string
 	WebsiteId        int
+	JsonSchema       string
+	BreadcrumList    string
+	OgImage          string
 }
 
 func (menu *MenuModel) SeoDetails(tenantid string, websiteid int, DB *gorm.DB) (seo TblGoTemplateSeo, err error) {
- 
-    var SeoDetail TblGoTemplateSeo
- 
-    if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ?", tenantid).First(&SeoDetail).Error; err != nil {
- 
-        return TblGoTemplateSeo{}, err
-    }
- 
-    fmt.Println("")
- 
-    return SeoDetail, nil
+
+	var SeoDetail TblGoTemplateSeo
+
+	if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ?", tenantid).First(&SeoDetail).Error; err != nil {
+
+		return TblGoTemplateSeo{}, err
+	}
+
+	fmt.Println("")
+
+	return SeoDetail, nil
 }
 
 func (menu *MenuModel) SeoUpdates(seodetails TblGoTemplateSeo, DB *gorm.DB) (err error) {

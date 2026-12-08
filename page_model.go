@@ -9,25 +9,28 @@ import (
 )
 
 type TblTemplatePages struct {
-	Id              int           `gorm:"primaryKey;auto_increment;type:serial"`
-	Name            string        `gorm:"type:character varying"`
-	Slug            string        `gorm:"type:character varying"`
-	PageDescription string        `gorm:"type:character varying"`
-	TenantId        string        `gorm:"type:character varying"`
-	IsDeleted       int           `gorm:"type:integer"`
-	DeletedOn       time.Time     `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
-	DeletedBy       int           `gorm:"DEFAULT:NULL"`
-	CreatedOn       time.Time     `gorm:"type:timestamp without time zone"`
-	CreatedBy       int           `gorm:"DEFAULT:NULL"`
-	ModifiedOn      time.Time     `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
-	ModifiedBy      int           `gorm:"DEFAULT:NULL"`
-	CreatedDate     string        `gorm:"-:migration;<-:false"`
-	ModifiedDate    string        `gorm:"-:migration;<-:false"`
-	Status          int           `gorm:"type:integer"`
-	MetaTitle       string        `gorm:"type:character varying"`
-	MetaDescription string        `gorm:"type:character varying"`
-	MetaKeywords    string        `gorm:"type:character varying"`
-	MetaSlug        string        `gorm:"type:character varying"`
+	Id              int       `gorm:"primaryKey;auto_increment;type:serial"`
+	Name            string    `gorm:"type:character varying"`
+	Slug            string    `gorm:"type:character varying"`
+	PageDescription string    `gorm:"type:character varying"`
+	TenantId        string    `gorm:"type:character varying"`
+	IsDeleted       int       `gorm:"type:integer"`
+	DeletedOn       time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	DeletedBy       int       `gorm:"DEFAULT:NULL"`
+	CreatedOn       time.Time `gorm:"type:timestamp without time zone"`
+	CreatedBy       int       `gorm:"DEFAULT:NULL"`
+	ModifiedOn      time.Time `gorm:"type:timestamp without time zone;DEFAULT:NULL"`
+	ModifiedBy      int       `gorm:"DEFAULT:NULL"`
+	CreatedDate     string    `gorm:"-:migration;<-:false"`
+	ModifiedDate    string    `gorm:"-:migration;<-:false"`
+	Status          int       `gorm:"type:integer"`
+	MetaTitle       string    `gorm:"type:character varying"`
+	MetaDescription string    `gorm:"type:character varying"`
+	MetaKeywords    string    `gorm:"type:character varying"`
+	MetaSlug        string    `gorm:"type:character varying"`
+
+	JsonSchema      string        `gorm:"type:character varying"`
+	BreadcrumList   string        `gorm:"type:character varying"`
 	OgImage         string        `gorm:"type:character varying"`
 	WebsiteId       int           `gorm:"type:integer"`
 	MenuNames       string        `gorm:"-"`
@@ -165,9 +168,9 @@ func (menu *MenuModel) GetPageBySlug(DB *gorm.DB, pageslug string, tenantid stri
 
 }
 
-func (menu *MenuModel) GetPageBySlugANDParentId(DB *gorm.DB, pageslug string, tenantid string,parentid int) (page TblTemplatePages, err error) {
+func (menu *MenuModel) GetPageBySlugANDParentId(DB *gorm.DB, pageslug string, tenantid string, parentid int) (page TblTemplatePages, err error) {
 
-	if err := DB.Table("tbl_template_pages").Where("is_deleted = 0 and slug=?  and tenant_id=? and parent_id=?", pageslug, tenantid,parentid).Order("id asc").Find(&page).Error; err != nil {
+	if err := DB.Table("tbl_template_pages").Where("is_deleted = 0 and slug=?  and tenant_id=? and parent_id=?", pageslug, tenantid, parentid).Order("id asc").Find(&page).Error; err != nil {
 
 		return TblTemplatePages{}, err
 	}
@@ -289,26 +292,31 @@ type TblStructures struct {
 	IsDeleted            int       `gorm:"type:integer;DEFAULT:0"`
 	LandingPageSlug      string    `gorm:"type:character varying"`
 	ModifiedBy           string    `gorm:"type:character varying"`
-	MetaTitle       string    `gorm:"type:character varying"`
-	MetaDescription string    `gorm:"type:character varying"`
-	MetaKeywords    string    `gorm:"type:character varying"`
+	MetaTitle            string    `gorm:"type:character varying"`
+	MetaDescription      string    `gorm:"type:character varying"`
+	MetaKeywords         string    `gorm:"type:character varying"`
+	JsonSchema           string    `gorm:"type:character varying"`
+	BreadcrumList        string    `gorm:"type:character varying"`
+	OgImage              string    `gorm:"type:character varying"`
 }
 type StructureListResponse struct {
-	ID                   int       `json:"id"`
-	StructureName        string    `json:"structure_name"`
-	StructureSlug        string    `json:"structure_slug"`
-	StructureDescription string    `json:"structure_description"`
+	ID                   int    `json:"id"`
+	StructureName        string `json:"structure_name"`
+	StructureSlug        string `json:"structure_slug"`
+	StructureDescription string `json:"structure_description"`
 
-	
-	MetaTitle       string    `json:"meta_title"`
-	MetaDescription string    `json:"meta_description"`
-	MetaKeywords    string     `json:"meta_keywords"`
-	
-	CreatedOn            time.Time `json:"created_on"`
-	TenantId             string    `json:"tenant_id"`
-	CreatedOnFormat      string    `json:"created_on_format" gorm:"-"`
-	PageCount            int       `json:"page_count"`
-	PageGroupCount       int       `json:"page_group_count"`
+	MetaTitle       string `json:"meta_title"`
+	MetaDescription string `json:"meta_description"`
+	MetaKeywords    string `json:"meta_keywords"`
+	JsonSchema      string `json:"json_schema"`
+	BreadcrumList   string `json:"breadcrum_list"`
+	OgImage         string `json:"og_image"`
+
+	CreatedOn       time.Time `json:"created_on"`
+	TenantId        string    `json:"tenant_id"`
+	CreatedOnFormat string    `json:"created_on_format" gorm:"-"`
+	PageCount       int       `json:"page_count"`
+	PageGroupCount  int       `json:"page_group_count"`
 }
 
 type TblPageGroup struct {
@@ -522,43 +530,43 @@ func (menu *MenuModel) GetStructureDetails(structure_slug string, DB *gorm.DB, t
 	response.TblStructures = structure
 
 	// ----------------------------
-// Get First Page
-// ----------------------------
-var firstPage TblTemplatePages
+	// Get First Page
+	// ----------------------------
+	var firstPage TblTemplatePages
 
-// Try direct page first
-err = DB.
-	Table("tbl_template_pages").
-	Where(`
+	// Try direct page first
+	err = DB.
+		Table("tbl_template_pages").
+		Where(`
 		structure_id = ?
 		AND (group_id = 0 OR group_id IS NULL)
 		AND parent_id = 0
 		AND is_deleted = 0
 	`, structure.Id).
-	Order("id ASC").
-	First(&firstPage).Error
+		Order("id ASC").
+		First(&firstPage).Error
 
-// If no direct page, try first page from first group
-if errors.Is(err, gorm.ErrRecordNotFound) {
+	// If no direct page, try first page from first group
+	if errors.Is(err, gorm.ErrRecordNotFound) {
 
-	err = DB.
-		Table("tbl_template_pages p").
-		Select("p.*").
-		Joins("JOIN tbl_page_groups g ON g.id = p.group_id").
-		Where(`
+		err = DB.
+			Table("tbl_template_pages p").
+			Select("p.*").
+			Joins("JOIN tbl_page_groups g ON g.id = p.group_id").
+			Where(`
 			g.structure_id = ?
 			AND p.parent_id = 0
 			AND p.is_deleted = 0
 		`, structure.Id).
-		Order("g.id ASC, p.id ASC").
-		First(&firstPage).Error
-}
+			Order("g.id ASC, p.id ASC").
+			First(&firstPage).Error
+	}
 
-// Only assign if a page was found.
-// If no page exists, FirstPage remains the zero value.
-if err == nil {
-	response.FirstPage = firstPage
-}
+	// Only assign if a page was found.
+	// If no page exists, FirstPage remains the zero value.
+	if err == nil {
+		response.FirstPage = firstPage
+	}
 	// ----------------------------
 	// Top-level pages
 	// ----------------------------
@@ -641,7 +649,6 @@ if err == nil {
 	return response, nil
 }
 
-
 func (menu *MenuModel) GetPageBySlugbyId(DB *gorm.DB, pageid int, tenantid string) (page TblTemplatePages, err error) {
 
 	if err := DB.Table("tbl_template_pages").Where("is_deleted = 0 and id=? and tenant_id=?", pageid, tenantid).Order("id asc").Find(&page).Error; err != nil {
@@ -653,33 +660,38 @@ func (menu *MenuModel) GetPageBySlugbyId(DB *gorm.DB, pageid int, tenantid strin
 
 }
 
-
 func (menu *MenuModel) EditStructure(
-    structureID int,
-    structureName,
-    structureDesc,
-    tenantID,
-    metatitle,
-    metadescription,
-    metakeywords,
-    slug string,
-    DB *gorm.DB,
+	structureID int,
+	structureName,
+	structureDesc,
+	tenantID,
+	metatitle,
+	metadescription,
+	metakeywords,
+	jsonschema,
+	breadcrumlist,
+	ogimage,
+	slug string,
+	DB *gorm.DB,
 ) error {
 
-    now := time.Now().UTC()
+	now := time.Now().UTC()
 
-    return DB.Model(&TblStructures{}).
-        Where("id = ? AND tenant_id = ?", structureID, tenantID).
-        Updates(map[string]interface{}{
-            "structure_name":        structureName,
-            "structure_slug":        slug,
-            "structure_description": structureDesc,
-            "modified_on":           now,
-            "modified_by":           tenantID,
-            "meta_title":            metatitle,
-            "meta_description":      metadescription,
-            "meta_keywords":          metakeywords,
-        }).Error
+	return DB.Model(&TblStructures{}).
+		Where("id = ? AND tenant_id = ?", structureID, tenantID).
+		Updates(map[string]interface{}{
+			"structure_name":        structureName,
+			"structure_slug":        slug,
+			"structure_description": structureDesc,
+			"modified_on":           now,
+			"modified_by":           tenantID,
+			"meta_title":            metatitle,
+			"meta_description":      metadescription,
+			"meta_keywords":         metakeywords,
+			"json_schema":           jsonschema,
+			"breadcrum_list":        breadcrumlist,
+			"og_image":              ogimage,
+		}).Error
 }
 
 func (menu *MenuModel) DeleteStructure(structureID int, tenantID string, DB *gorm.DB) error {
@@ -837,4 +849,3 @@ func (menu *MenuModel) GetStructuresWithPages(
 
 	return result, nil
 }
-

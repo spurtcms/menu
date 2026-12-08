@@ -173,13 +173,13 @@ func (menu *Menu) GetPageBySlug(slug string, tenantid string) (TblTemplatePages,
 	return pagedetail, nil
 
 }
-func (menu *Menu) GetPageBySlugANDParentId(slug string, tenantid string,parentid int) (TblTemplatePages, error) {
+func (menu *Menu) GetPageBySlugANDParentId(slug string, tenantid string, parentid int) (TblTemplatePages, error) {
 
 	if AuthError := AuthandPermission(menu); AuthError != nil {
 
 		return TblTemplatePages{}, AuthError
 	}
-	pagedetail, err := menumodel.GetPageBySlugANDParentId(menu.DB, slug, tenantid,parentid)
+	pagedetail, err := menumodel.GetPageBySlugANDParentId(menu.DB, slug, tenantid, parentid)
 
 	if err != nil {
 
@@ -383,7 +383,6 @@ func (menu *Menu) GetStructureDetails(structure_slug string, TenantId string) (s
 
 }
 
-
 func (menu *Menu) GetPageBySlugbyId(page_id int, tenantid string) (TblTemplatePages, error) {
 
 	if AuthError := AuthandPermission(menu); AuthError != nil {
@@ -401,8 +400,7 @@ func (menu *Menu) GetPageBySlugbyId(page_id int, tenantid string) (TblTemplatePa
 
 }
 
-
-func (menu *Menu) EditStructure(structureID int, structureName, structureDesc, tenantID,metatitle,metadescription,metakeywords, slug string) error {
+func (menu *Menu) EditStructure(structureID int, structureName, structureDesc, tenantID, metatitle, metadescription, metakeywords, jsonschema, breadcrumlist, ogimage, slug string) error {
 
 	if AuthError := AuthandPermission(menu); AuthError != nil {
 		return AuthError
@@ -416,11 +414,13 @@ func (menu *Menu) EditStructure(structureID int, structureName, structureDesc, t
 		metatitle,
 		metadescription,
 		metakeywords,
+		jsonschema,
+		breadcrumlist,
+		ogimage,
 		slug,
 		menu.DB,
 	)
 }
-
 
 func (menu *Menu) DeleteStructure(structureID int, tenantID string) error {
 
@@ -484,7 +484,6 @@ func (menu *Menu) DuplicateSlugBasedOnGroupStructure(slug string, groupID, struc
 		menu.DB,
 	)
 }
-
 
 func (menu *Menu) GetStructuresWithPages(tenantID string,
 ) ([]StructurePageResponse, error) {
