@@ -65,7 +65,7 @@ func (menu *MenuModel) SeoUpdates(seodetails TblGoTemplateSeo, DB *gorm.DB) (err
 
 		if seodetails.PageTitle != "" {
 
-			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"page_title": seodetails.PageTitle, "page_description": seodetails.PageDescription, "page_keyword": seodetails.PageKeyword}).Error; err != nil {
+			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"page_title": seodetails.PageTitle, "page_description": seodetails.PageDescription, "page_keyword": seodetails.PageKeyword, "json_schema": seodetails.JsonSchema, "breadcrum_list": seodetails.BreadcrumList, "og_image": seodetails.OgImage}).Error; err != nil {
 
 				return err
 
@@ -73,14 +73,14 @@ func (menu *MenuModel) SeoUpdates(seodetails TblGoTemplateSeo, DB *gorm.DB) (err
 
 		} else if seodetails.StoreTitle != "" {
 
-			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"store_title": seodetails.StoreTitle, "store_description": seodetails.StoreDescription, "store_keyword": seodetails.StoreKeyword}).Error; err != nil {
+			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"store_title": seodetails.StoreTitle, "store_description": seodetails.StoreDescription, "store_keyword": seodetails.StoreKeyword, "json_schema": seodetails.JsonSchema, "breadcrum_list": seodetails.BreadcrumList, "og_image": seodetails.OgImage}).Error; err != nil {
 
 				return err
 			}
 
 		} else if seodetails.SiteMapName != "" {
 
-			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"site_map_name": seodetails.SiteMapName, "site_map_path": seodetails.SiteMapPath}).Error; err != nil {
+			if err := DB.Table("tbl_go_template_seos").Where("tenant_id = ? and website_id=?", seodetails.TenantId, seodetails.WebsiteId).UpdateColumns(map[string]interface{}{"site_map_name": seodetails.SiteMapName, "site_map_path": seodetails.SiteMapPath, "json_schema": seodetails.JsonSchema, "breadcrum_list": seodetails.BreadcrumList, "og_image": seodetails.OgImage}).Error; err != nil {
 
 				return err
 			}
